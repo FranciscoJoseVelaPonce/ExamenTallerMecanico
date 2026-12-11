@@ -37,4 +37,15 @@ public class ClienteRepository implements Repository<Cliente, Integer> {
     public void delete(Cliente cliente) {
         sf.getCurrentSession().remove(cliente);
     }
+
+    /**
+     * Trae el cliente con todas sus citas en una sola consulta (LEFT JOIN FETCH),
+     * así se ven aunque la lista sea LAZY.
+     */
+    public Optional<Cliente> findFichaCompleta(Integer id) {
+        return sf.getCurrentSession()
+                .createQuery("FROM Cliente c LEFT JOIN FETCH c.citas WHERE c.id = :id", Cliente.class)
+                .setParameter("id", id)
+                .uniqueResultOptional();
+    }
 }

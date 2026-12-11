@@ -72,5 +72,11 @@ public class Main {
         hibernate.guardarClienteConCitas(nuevo);
         System.out.println(nuevo);
 
+        System.out.println("-".repeat(80));
+        System.out.println("H7 buscarFichaCompleta");
+
+        System.out.println(hibernate.buscarFichaCompleta(nuevo.getId()));
+        System.out.println(hibernate.buscarFichaCompleta(9999));
+
     }
 }

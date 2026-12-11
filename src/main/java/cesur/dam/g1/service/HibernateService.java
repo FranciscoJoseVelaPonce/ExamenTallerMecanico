@@ -45,4 +45,22 @@ public class HibernateService {
             throw ex;
         }
     }
+
+    public String buscarFichaCompleta(Integer idCliente) {
+        Session session = sf.getCurrentSession();
+        Transaction tx = session.beginTransaction();
+        try {
+            var opt = clienteRepo.findFichaCompleta(idCliente);
+            String msg;
+            if (opt.isEmpty()) msg = "Cliente no existe";
+            else msg = "Ficha : " + opt.get();
+            tx.commit();
+            return msg;
+        } catch (RuntimeException ex) {
+            if (tx.isActive()) {
+                tx.rollback();
+            }
+            throw ex;
+        }
+    }
 }
