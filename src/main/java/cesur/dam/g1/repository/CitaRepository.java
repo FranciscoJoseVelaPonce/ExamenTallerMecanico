@@ -38,4 +38,11 @@ public class CitaRepository implements Repository<Cita, Integer> {
     public void delete(Cita cita) {
         sf.getCurrentSession().remove(cita);
     }
+
+    public List<Cita> findImporteMayorQue(BigDecimal importe) {
+        return sf.getCurrentSession()
+                .createQuery("FROM Cita c WHERE c.importe > :importe ORDER BY c.importe DESC", Cita.class)
+                .setParameter("importe", importe)
+                .getResultList();
+    }
 }

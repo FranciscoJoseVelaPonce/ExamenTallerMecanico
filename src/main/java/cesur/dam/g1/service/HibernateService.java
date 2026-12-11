@@ -99,4 +99,19 @@ public class HibernateService {
             throw ex;
         }
     }
+
+    public List<Cita> citasCaras(BigDecimal importeMinimo) {
+        Session session = sf.getCurrentSession();
+        Transaction tx = session.beginTransaction();
+        try {
+            List<Cita> citas = citaRepo.findImporteMayorQue(importeMinimo);
+            tx.commit();
+            return citas;
+        } catch (RuntimeException ex) {
+            if (tx.isActive()) {
+                tx.rollback();
+            }
+            throw ex;
+        }
+    }
 }

@@ -87,5 +87,12 @@ public class Main {
         System.out.println("Movido: " + hibernate.moverCita(9999, 1));
         System.out.println("Movido: " + hibernate.moverCita(c1.getId(), 9999));
 
+        System.out.println("-".repeat(80));
+        System.out.println("H9 citasCaras");
+
+        for (Cita cita : hibernate.citasCaras(new BigDecimal("100"))) {
+            System.out.println(cita.getFecha() + " | " + cita.getMotivo() + " | " + cita.getImporte() + " € | "
+                    + cita.getCliente().getNombre() + " | " + cita.getCliente().getPersonaContacto());
+        }
     }
 }
