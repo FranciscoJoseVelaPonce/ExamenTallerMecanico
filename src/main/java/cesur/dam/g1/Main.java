@@ -4,6 +4,7 @@ import cesur.dam.g1.models.ClienteJson;
 import cesur.dam.g1.service.FicherosService;
 import cesur.dam.g1.service.JdbcService;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 
@@ -30,6 +31,12 @@ public class Main {
 
         System.out.println("Insertados: " + jdbc.importarClientes(clientes));
         System.out.println("Insertados la segunda vez: " + jdbc.importarClientes(clientes));
+
+        System.out.println("-".repeat(80));
+        System.out.println("H4 registrarCita");
+
+        System.out.println(jdbc.registrarCita(1, LocalDate.of(2025, 5, 20), "Cambio de embrague", new BigDecimal("450.00")));
+        System.out.println(jdbc.registrarCita(9999, LocalDate.of(2025, 5, 20), "Cliente que no existe", new BigDecimal("10.00")));
 
     }
 }

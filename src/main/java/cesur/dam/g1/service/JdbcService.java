@@ -79,4 +79,45 @@ public class JdbcService {
         }
         return insertados;
     }
+
+    /**
+     * H4. Registra una cita y actualiza la ultima_cita del cliente en una transacción:
+     * o se hacen las dos operaciones o ninguna.
+     *
+     * @return true si se registró, false si el cliente no existe (rollback)
+     */
+    public boolean registrarCita(int idCliente, LocalDate fecha, String motivo, BigDecimal importe) {
+        String sqlUltima = "update cliente set ultima_cita = ? where id = ?";
+        String sqlCita = "insert into cita (fecha, motivo, importe, cliente_id) values (?,?,?,?)";
+
+        try (Connection conn = ds.getConnection()) {
+            conn.setAutoCommit(false);
+            try (PreparedStatement pstUltima = conn.prepareStatement(sqlUltima);
+                 PreparedStatement pstCita = conn.prepareStatement(sqlCita)) {
+
+                pstUltima.setDate(1, Date.valueOf(fecha));
+                pstUltima.setInt(2, idCliente);
+                if (pstUltima.executeUpdate() == 0) {
+                    conn.rollback();
+                    return false;
+                }
+
+                pstCita.setDate(1, Date.valueOf(fecha));
+                pstCita.setString(2, motivo);
+                pstCita.setBigDecimal(3, importe);
+                pstCita.setInt(4, idCliente);
+                pstCita.executeUpdate();
+
+                conn.commit();
+                return true;
+            } catch (SQLException e) {
+                conn.rollback();
+                throw new RuntimeException(e);
+            } finally {
+                conn.setAutoCommit(true);
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+    }
 }
