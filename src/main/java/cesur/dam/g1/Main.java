@@ -17,5 +17,11 @@ public class Main {
         List<ClienteJson> clientes = ficheros.leerClientes("clientes.json");
         clientes.forEach(System.out::println);
 
+        System.out.println("-".repeat(80));
+        System.out.println("H2 generarAgenda");
+
+        System.out.println("Generado: " + ficheros.generarAgenda(clientes, LocalDate.of(2025, 3, 5)));
+        System.out.println("Generado: " + ficheros.generarAgenda(clientes, LocalDate.of(2025, 1, 1)));
+
     }
 }

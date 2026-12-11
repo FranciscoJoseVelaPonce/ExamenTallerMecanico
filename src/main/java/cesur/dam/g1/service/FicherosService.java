@@ -31,4 +31,44 @@ public class FicherosService {
             throw new RuntimeException(e);
         }
     }
+
+    /**
+     * H2. Escribe en un fichero las citas de un día, ordenadas por nombre de cliente.
+     * Cada línea empieza por el nombre del cliente, así que al ordenar las líneas quedan ordenadas por cliente.
+     * Si ese día no hay citas, el fichero se crea igualmente y lo indica.
+     *
+     * @param clientes clientes leídos en la H1
+     * @param fecha día de la agenda
+     * @return nombre del fichero generado
+     */
+    public String generarAgenda(List<ClienteJson> clientes, LocalDate fecha) {
+        List<String> citasDelDia = new ArrayList<>();
+        for (ClienteJson cliente : clientes) {
+            for (CitaJson cita : cliente.citas()) {
+                if (cita.fecha().equals(fecha)) {
+                    citasDelDia.add(cliente.nombre() + " - " + cita.motivo());
+                }
+            }
+        }
+        Collections.sort(citasDelDia);
+
+        List<String> lineas = new ArrayList<>();
+        lineas.add("AGENDA DEL " + fecha);
+        lineas.add("=====================");
+        if (citasDelDia.isEmpty()) {
+            lineas.add("No hay citas para este día");
+        } else {
+            lineas.addAll(citasDelDia);
+        }
+        lineas.add("");
+        lineas.add("Total de citas: " + citasDelDia.size());
+
+        String fichero = "agenda_" + fecha + ".txt";
+        try {
+            Files.write(Path.of(fichero), lineas);
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
+        return fichero;
+    }
 }
