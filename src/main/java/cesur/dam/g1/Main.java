@@ -38,5 +38,10 @@ public class Main {
         System.out.println(jdbc.registrarCita(1, LocalDate.of(2025, 5, 20), "Cambio de embrague", new BigDecimal("450.00")));
         System.out.println(jdbc.registrarCita(9999, LocalDate.of(2025, 5, 20), "Cliente que no existe", new BigDecimal("10.00")));
 
+        System.out.println("-".repeat(80));
+        System.out.println("H5 facturacionPorCliente");
+
+        jdbc.facturacionPorCliente().forEach((id, total) -> System.out.println("Cliente " + id + ": " + total + " €"));
+
     }
 }

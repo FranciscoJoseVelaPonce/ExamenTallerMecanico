@@ -120,4 +120,20 @@ public class JdbcService {
             throw new RuntimeException(e);
         }
     }
+
+    public Map<Integer, BigDecimal> facturacionPorCliente() {
+        String sql = "select cliente_id, sum(importe) as total from cita group by cliente_id";
+        Map<Integer, BigDecimal> resultado = new HashMap<>();
+
+        try (Connection conn = ds.getConnection();
+             PreparedStatement pst = conn.prepareStatement(sql);
+             ResultSet rs = pst.executeQuery()) {
+            while (rs.next()) {
+                resultado.put(rs.getInt("cliente_id"), rs.getBigDecimal("total"));
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+        return resultado;
+    }
 }
