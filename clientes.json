@@ -1,0 +1,31 @@
+[
+  {
+    "nombre": "Transportes Lara",
+    "tipo": "Empresa",
+    "fechaAlta": "2020-09-01",
+    "personaContacto": "Elena Lara",
+    "telefonoContacto": "600777888",
+    "citas": [
+      { "fecha": "2025-03-05", "motivo": "Revisión de frenos", "importe": 120.00 },
+      { "fecha": "2025-04-10", "motivo": "Cambio de ruedas", "importe": 380.00 }
+    ]
+  },
+  {
+    "nombre": "Hermanos Pardo",
+    "tipo": "Empresa",
+    "fechaAlta": "2021-02-15",
+    "personaContacto": "Luis Pardo",
+    "telefonoContacto": "600111222",
+    "citas": [
+      { "fecha": "2025-03-05", "motivo": "Cambio de aceite", "importe": 60.00 }
+    ]
+  },
+  {
+    "nombre": "Marta Ruiz",
+    "tipo": "Particular",
+    "fechaAlta": "2023-06-20",
+    "personaContacto": "Marta Ruiz",
+    "telefonoContacto": "600333444",
+    "citas": []
+  }
+]
