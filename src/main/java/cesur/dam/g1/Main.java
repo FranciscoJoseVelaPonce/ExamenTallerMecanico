@@ -78,5 +78,14 @@ public class Main {
         System.out.println(hibernate.buscarFichaCompleta(nuevo.getId()));
         System.out.println(hibernate.buscarFichaCompleta(9999));
 
+        System.out.println("-".repeat(80));
+        System.out.println("H8 moverCita");
+
+        System.out.println("Movido: " + hibernate.moverCita(c2.getId(), 1));
+        System.out.println(hibernate.buscarFichaCompleta(nuevo.getId()));
+        System.out.println(hibernate.buscarFichaCompleta(1));
+        System.out.println("Movido: " + hibernate.moverCita(9999, 1));
+        System.out.println("Movido: " + hibernate.moverCita(c1.getId(), 9999));
+
     }
 }

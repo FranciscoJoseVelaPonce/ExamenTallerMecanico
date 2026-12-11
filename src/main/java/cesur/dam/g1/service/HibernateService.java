@@ -63,4 +63,40 @@ public class HibernateService {
             throw ex;
         }
     }
+
+    /**
+     * H8. Pasa una cita de su cliente a otro cliente, conservando fecha, motivo e importe.
+     * No hace falta llamar a save: al hacer commit Hibernate ve el cambio y hace el UPDATE.
+     *
+     * @param idCita id de la cita que se mueve
+     * @param idClienteDestino id del cliente que recibe la cita
+     * @return true si se movió; false si no existe la cita o el cliente (con rollback)
+     */
+    public boolean moverCita(Integer idCita, Integer idClienteDestino) {
+        Session session = sf.getCurrentSession();
+        Transaction tx = session.beginTransaction();
+        try {
+            var optCita = citaRepo.findById(idCita);
+            var optDestino = clienteRepo.findById(idClienteDestino);
+
+            if (optCita.isEmpty() || optDestino.isEmpty()) {
+                tx.rollback();
+                return false;
+            }
+
+            Cita cita = optCita.get();
+            Cliente destino = optDestino.get();
+
+            cita.getCliente().eliminarCita(cita);
+            destino.añadirCita(cita);
+
+            tx.commit();
+            return true;
+        } catch (RuntimeException ex) {
+            if (tx.isActive()) {
+                tx.rollback();
+            }
+            throw ex;
+        }
+    }
 }
