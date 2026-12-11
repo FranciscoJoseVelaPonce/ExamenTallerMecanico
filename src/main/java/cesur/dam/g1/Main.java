@@ -1,7 +1,10 @@
 package cesur.dam.g1;
 
+import cesur.dam.g1.models.Cita;
+import cesur.dam.g1.models.Cliente;
 import cesur.dam.g1.models.ClienteJson;
 import cesur.dam.g1.service.FicherosService;
+import cesur.dam.g1.service.HibernateService;
 import cesur.dam.g1.service.JdbcService;
 
 import java.math.BigDecimal;
@@ -13,6 +16,7 @@ public class Main {
 
         FicherosService ficheros = new FicherosService();
         JdbcService jdbc = new JdbcService();
+        HibernateService hibernate = new HibernateService();
 
         System.out.println("-".repeat(80));
         System.out.println("H1 leerClientes");
@@ -42,6 +46,31 @@ public class Main {
         System.out.println("H5 facturacionPorCliente");
 
         jdbc.facturacionPorCliente().forEach((id, total) -> System.out.println("Cliente " + id + ": " + total + " €"));
+
+        System.out.println("-".repeat(80));
+        System.out.println("H6 guardarClienteConCitas");
+
+        Cliente nuevo = new Cliente();
+        nuevo.setNombre("Autoescuela Sur");
+        nuevo.setTipo("Empresa");
+        nuevo.setFechaAlta(LocalDate.now());
+        nuevo.setPersonaContacto("Ana Sur");
+        nuevo.setTelefonoContacto("600555666");
+
+        Cita c1 = new Cita();
+        c1.setFecha(LocalDate.of(2025, 6, 1));
+        c1.setMotivo("Revisión ITV");
+        c1.setImporte(new BigDecimal("90.00"));
+        nuevo.añadirCita(c1);
+
+        Cita c2 = new Cita();
+        c2.setFecha(LocalDate.of(2025, 6, 2));
+        c2.setMotivo("Cambio de correa");
+        c2.setImporte(new BigDecimal("300.00"));
+        nuevo.añadirCita(c2);
+
+        hibernate.guardarClienteConCitas(nuevo);
+        System.out.println(nuevo);
 
     }
 }
