@@ -1,8 +1,16 @@
 package cesur.dam.g1.service;
 
+import cesur.dam.g1.models.CitaJson;
+import cesur.dam.g1.models.ClienteJson;
 import com.mysql.cj.jdbc.MysqlDataSource;
 
 import javax.sql.DataSource;
+import java.math.BigDecimal;
+import java.sql.*;
+import java.time.LocalDate;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 public class JdbcService {
 
@@ -14,5 +22,61 @@ public class JdbcService {
         mysql.setUser("root");
         mysql.setPassword("pwd");
         this.ds = mysql;
+    }
+
+    /**
+     * H3. Inserta los clientes del JSON (con sus citas) que no existan ya en la base de datos.
+     * Un cliente existe si coinciden nombre y persona de contacto, así que la segunda vez inserta 0.
+     *
+     * @param clientes clientes leídos del JSON
+     * @return número de clientes insertados
+     */
+    public int importarClientes(List<ClienteJson> clientes) {
+        String sqlExiste = "select id from cliente where nombre = ? and persona_contacto = ?";
+        String sqlCliente = "insert into cliente (nombre, tipo, fecha_alta, persona_contacto, telefono_contacto) values (?,?,?,?,?)";
+        String sqlCita = "insert into cita (fecha, motivo, importe, cliente_id) values (?,?,?,?)";
+        int insertados = 0;
+
+        try (Connection conn = ds.getConnection();
+             PreparedStatement pstExiste = conn.prepareStatement(sqlExiste);
+             PreparedStatement pstCliente = conn.prepareStatement(sqlCliente, Statement.RETURN_GENERATED_KEYS);
+             PreparedStatement pstCita = conn.prepareStatement(sqlCita)) {
+
+            for (ClienteJson c : clientes) {
+                pstExiste.setString(1, c.nombre());
+                pstExiste.setString(2, c.personaContacto());
+                try (ResultSet rs = pstExiste.executeQuery()) {
+                    if (rs.next()) {
+                        continue;
+                    }
+                }
+
+                pstCliente.setString(1, c.nombre());
+                pstCliente.setString(2, c.tipo());
+                pstCliente.setDate(3, Date.valueOf(c.fechaAlta()));
+                pstCliente.setString(4, c.personaContacto());
+                pstCliente.setString(5, c.telefonoContacto());
+                pstCliente.executeUpdate();
+
+                int idCliente = 0;
+                try (ResultSet rs = pstCliente.getGeneratedKeys()) {
+                    if (rs.next()) {
+                        idCliente = rs.getInt(1);
+                    }
+                }
+
+                for (CitaJson cita : c.citas()) {
+                    pstCita.setDate(1, Date.valueOf(cita.fecha()));
+                    pstCita.setString(2, cita.motivo());
+                    pstCita.setBigDecimal(3, cita.importe());
+                    pstCita.setInt(4, idCliente);
+                    pstCita.executeUpdate();
+                }
+                insertados++;
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+        return insertados;
     }
 }

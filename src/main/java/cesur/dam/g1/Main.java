@@ -2,6 +2,7 @@ package cesur.dam.g1;
 
 import cesur.dam.g1.models.ClienteJson;
 import cesur.dam.g1.service.FicherosService;
+import cesur.dam.g1.service.JdbcService;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -10,6 +11,7 @@ public class Main {
     static void main() {
 
         FicherosService ficheros = new FicherosService();
+        JdbcService jdbc = new JdbcService();
 
         System.out.println("-".repeat(80));
         System.out.println("H1 leerClientes");
@@ -22,6 +24,12 @@ public class Main {
 
         System.out.println("Generado: " + ficheros.generarAgenda(clientes, LocalDate.of(2025, 3, 5)));
         System.out.println("Generado: " + ficheros.generarAgenda(clientes, LocalDate.of(2025, 1, 1)));
+
+        System.out.println("-".repeat(80));
+        System.out.println("H3 importarClientes");
+
+        System.out.println("Insertados: " + jdbc.importarClientes(clientes));
+        System.out.println("Insertados la segunda vez: " + jdbc.importarClientes(clientes));
 
     }
 }
